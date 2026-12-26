@@ -35,12 +35,12 @@ The segmentation notebook was written for TensorFlow 2.10.1, which needs Python 
 ```bash
 git clone https://github.com/MASOUD-AJUMS/Optimizing-Fetal-Biometry-A-Radiomics-and-Deep-Learning-Approach-to-FGR-Detection.git
 cd Optimizing-Fetal-Biometry-A-Radiomics-and-Deep-Learning-Approach-to-FGR-Detection
-pip install "tensorflow==2.10.1" "numpy<1.24" "scikit-learn<1.6" pandas catboost "opencv-python<4.9" SimpleITK "scikit-image<0.22" matplotlib seaborn openpyxl notebook
+pip install "tensorflow==2.10.1" "numpy<1.24" "scikit-learn<1.6" pandas catboost lightgbm "opencv-python<4.9" SimpleITK "scikit-image<0.22" matplotlib seaborn openpyxl notebook
 ```
 
 Set the data paths in each notebook, then run:
 
-1. `Frame Classification Using Machine Learning/hybrid model with feature exteract.ipynb`: frame classification
+1. `Frame Classification Using Machine Learning/classification_models.ipynb`: frame classification
 2. `Automated Segmentation of the Fetal Abdomen/test_segment.ipynb`: segmentation
 3. `Automated Segmentation of the Fetal Abdomen/circumference.ipynb`: AC from the segmentation masks. AC accuracy was not evaluated in the manuscript.
 
