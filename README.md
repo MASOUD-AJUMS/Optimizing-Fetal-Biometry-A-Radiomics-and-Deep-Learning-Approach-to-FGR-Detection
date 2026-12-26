@@ -15,7 +15,7 @@ Both datasets were divided at random **by frame**, not by patient.
 
 ## Methods
 
-**Frame classification.** Radiomic features are extracted from the expert-annotated abdominal region. Nine feature-selection or dimensionality-reduction methods are combined with eleven classifiers. The final model is chosen by mean five-fold cross-validated accuracy on the training partition.
+**Frame classification.** Radiomic features are extracted from the expert-annotated abdominal region. Nine feature-selection or dimensionality-reduction methods are combined with eleven classifiers. Combinations with any cross-validated metric below 50% are excluded. The final model is chosen by mean five-fold cross-validated accuracy on the training partition.
 
 **Segmentation.** A residual U-Net (`Attention_ResUNet`) is trained on 128×128 images for up to 150 epochs with a batch size of 16 and the Adam optimizer (initial learning rate 0.001). Random horizontal flips are applied to each image and its mask together. The validation frames are used to reduce the learning rate and to select the best checkpoint. The test frames are used only for the final evaluation.
 
