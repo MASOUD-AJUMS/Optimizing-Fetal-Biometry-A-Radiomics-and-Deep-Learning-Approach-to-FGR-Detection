@@ -24,7 +24,7 @@ Both datasets were divided at random **by frame**, not by patient.
 | Task | Evaluated on | Accuracy | Precision | Recall | F1-score | Other |
 |---|---|---|---|---|---|---|
 | Classification (histogram-based gradient boosting + variance threshold) | 187 test frames | 90.37% | 91.30% | 89.36% | 90.32% | AUC 97.33% |
-| Segmentation | 643 held-out frames (70:30 split) | 99.52% | 98.35% | 98.33% | 98.34% | IoU 96.13%, specificity 99.73% |
+| Segmentation | 215 test frames | 99.52% | 98.35% | 98.33% | 98.34% | IoU 96.13%, specificity 99.73% |
 
 Classification precision, recall and F1-score are for the optimal class. Because the data were divided by frame, frames of one patient can be in more than one partition, and the results may be optimistic for new patients.
 
