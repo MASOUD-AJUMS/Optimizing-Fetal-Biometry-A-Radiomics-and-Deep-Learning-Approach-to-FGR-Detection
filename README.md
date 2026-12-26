@@ -1,82 +1,53 @@
+# Radiomics-Guided Frame Selection and Attention-Based Segmentation for Fetal Biometry in Ultrasound Imaging
 
+Code for two preliminary steps of fetal biometry on blind-sweep ultrasound: selecting frames that are suitable for abdominal circumference (AC) measurement, and segmenting the fetal abdomen.
 
-```markdown
-Optimizing Fetal Biometry: A Radiomics and Deep Learning Approach to FGR Detection
+## Data
 
-Introduction
-This project presents an AI-based framework for the automated detection of fetal growth restriction (FGR), especially in low-resource settings. The goal is to ensure accurate abdominal circumference (AC) measurements through automated frame selection and segmentation, reducing dependency on skilled sonographers and improving access to quality prenatal care.
+The public ACOUSLIC-AI training set (DOI: [10.5281/zenodo.11005383](https://doi.org/10.5281/zenodo.11005383)): 300 cases from three Public Health Units in Sierra Leone. The study data are on [Google Drive](https://drive.google.com/file/d/1fuu0jpTh3FLOcfhDMefi_QAP2sqVy9IZ/view?usp=drive_link).
 
-Project Objectives
-- **Enhance accuracy in FGR detection**: Utilize deep learning and radiomics algorithms for accurate frame classification and segmentation.
-- **Reduce dependency on skilled sonographers**: Automate the process of frame selection and segmentation.
-- **Improve access to quality prenatal care**: Provide effective tools for accurate fetal biometry, especially in underserved regions.
+| Task | Training (80%) | Validation (10%) | Test (10%) |
+|---|---|---|---|
+| Classification (1,865 frames: 933 optimal, 932 non-optimal) | 1,491 | 187 | 187 |
+| Segmentation (2,141 frames) | 1,712 | 214 | 215 |
 
-Methods
-The proposed framework consists of two main components: **radiomics-based frame classification** and **attention-based U-Net segmentation**.
+Both datasets were divided at random **by frame**, not by patient.
 
-1. **Frame Classification**: In the classification stage, ultrasound frames were analyzed to determine those optimal for AC measurement. Radiomic features were extracted, followed by feature selection. Multi-classifiers were trained on these selected features to distinguish optimal from non-optimal frames, achieving high accuracy.
-2. **Segmentation**: The selected frames were then processed by an attention-based residual U-Net model to accurately delineate fetal abdominal boundaries. This model was trained over 150 epochs with a batch size of 16. Metrics like **Intersection over Union (IoU)**, **Dice score**, and **F1-score** were used to evaluate segmentation performance.
+## Methods
 
-Results
-- The radiomics-based classification system achieved **91% accuracy**, with **precision (0.89)** and **recall (0.96)**, ensuring the selection of high-quality frames for biometry.
-- The attention-based U-Net model delivered excellent segmentation results, achieving **IoU of 0.95** and **F1-score of 0.99**. Minimal divergence between training and validation curves confirmed the model’s ability to generalize effectively across unseen data.
+**Frame classification.** Radiomic features are extracted from the expert-annotated abdominal region. Nine feature-selection or dimensionality-reduction methods are combined with eleven classifiers. The final model is chosen by mean five-fold cross-validated accuracy on the training partition.
 
-Conclusion
-By providing an affordable and scalable tool for AC measurement, this framework can enhance early detection and management of FGR, especially in underserved regions, contributing to improved maternal and fetal health outcomes globally.
+**Segmentation.** A residual U-Net (`Attention_ResUNet`) is trained on 128×128 images for up to 150 epochs with a batch size of 16 and the Adam optimizer (initial learning rate 0.001). Random horizontal flips are applied to each image and its mask together. The validation frames are used to reduce the learning rate and to select the best checkpoint. The test frames are used only for the final evaluation.
 
-Prerequisites
+## Results reported in the manuscript
 
-To run this project, install the following:
+| Task | Evaluated on | Accuracy | Precision | Recall | F1-score | Other |
+|---|---|---|---|---|---|---|
+| Classification (histogram-based gradient boosting + variance threshold) | 187 test frames | 90.37% | 91.30% | 89.36% | 90.32% | AUC 97.33% |
+| Segmentation | 643 held-out frames (70:30 split) | 99.52% | 98.35% | 98.33% | 98.34% | IoU 96.13%, specificity 99.73% |
 
-- Python 3.7 or above
-- Required libraries:
-  - NumPy
-  - Pandas
-  - Scikit-Learn
-  - TensorFlow or PyTorch
-  - OpenCV
-  - Matplotlib
+Classification precision, recall and F1-score are for the optimal class. Because the data were divided by frame, frames of one patient can be in more than one partition, and the results may be optimistic for new patients.
 
-You can install all prerequisites by running:
+## How to run
+
+The segmentation notebook was written for TensorFlow 2.10.1, which needs Python 3.7–3.10.
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/MASOUD-AJUMS/Optimizing-Fetal-Biometry-A-Radiomics-and-Deep-Learning-Approach-to-FGR-Detection.git
+cd Optimizing-Fetal-Biometry-A-Radiomics-and-Deep-Learning-Approach-to-FGR-Detection
+pip install "tensorflow==2.10.1" "numpy<1.24" "scikit-learn<1.6" pandas catboost "opencv-python<4.9" SimpleITK "scikit-image<0.22" matplotlib seaborn openpyxl notebook
 ```
 
-Project Setup
+Set the data paths in each notebook, then run:
 
-1. Clone this repository:
+1. `Frame Classification Using Machine Learning/hybrid model with feature exteract.ipynb`: frame classification
+2. `Automated Segmentation of the Fetal Abdomen/test_segment.ipynb`: segmentation
+3. `Automated Segmentation of the Fetal Abdomen/circumference.ipynb`: AC from the segmentation masks. AC accuracy was not evaluated in the manuscript.
 
-   ```bash
-   git clone https://github.com/MASOUD-AJUMS/Optimizing-Fetal-Biometry-A-Radiomics-and-Deep-Learning-Approach-to-FGR-Detection.git
-   cd Optimizing-Fetal-Biometry-A-Radiomics-and-Deep-Learning-Approach-to-FGR-Detection
-   ```
+The two SHAP notebooks (random forest and XGBoost) also need `shap` and `xgboost`.
 
-2. Install the required libraries:
+The two `*ellipse_circumferences.xlsx` files were computed on 128×128 masks, so their values are not true millimeters.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Contributing
 
-3. Prepare the necessary data and place it in the specified directories.
-
-Usage
-
-You can run each part of the framework independently to suit your workflow or data availability. Here’s a breakdown of the main steps:
-
-1. **Frame Classification**: To identify optimal frames for AC measurement, run the frame classification model. This will select the most suitable ultrasound frames for further processing.
-
-   ```bash
-   python Frame Classification Using Machine Learning.py
-
-```
-
-Folder Structure
-
-- `data/`https://drive.google.com/file/d/1fuu0jpTh3FLOcfhDMefi_QAP2sqVy9IZ/view?usp=drive_link.
-- `Frame Classification/`: Frame Classification Using Machine Learning.
-- `Automated Segmentation/`Automated Segmentation of the Fetal Abdomen.
-
-Contribution
-
-Contributions are welcome! Please submit a Pull Request or raise Issues for any suggestions or improvements.
+Pull requests and issues are welcome.
